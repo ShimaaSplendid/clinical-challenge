@@ -1,21 +1,40 @@
-<!-- src/modules/attendee/views/PlayView.vue -->
 <script setup>
 import { onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useSessionStore } from '../stores/useSessionStore'
+import { useAttendeeStore } from '../stores/useAttendeeStore'
 
 const route = useRoute()
 const router = useRouter()
 const sessionStore = useSessionStore()
+const attendeeStore = useAttendeeStore()
 
 const sessionId = computed(() => route.params.id)
 
+//reset session state and load questions when component mounts
 onMounted(() => {
+  // 1) retrieve attendee info from localStorage (to know the current user)
+  attendeeStore.loadFromLocalStorage()
+
+  // 2) retrieve session state from localStorage (in case user refreshed the page or came back to it after leaving)
+  sessionStore.loadFromLocalStorage()
+
+  // select the current session in the store 
+  sessionStore.currentSessionId = Number(sessionId.value)
+
+  // 3) if the current user has already completed this session, redirect to results page
+  if (sessionStore.isCurrentUserCompleted) {
+    router.push({ name: 'result', params: { id: sessionId.value } })
+    return
+  }
+
+  // 4)if there are no questions loaded for the current session, load them from the "API" (or localStorage if already loaded before)
   sessionStore.loadSession(sessionId.value)
 })
 
 const currentQuestion = computed(() => sessionStore.currentQuestion)
 
+// display percentage of doctors who chose each option after answering
 const getOptionPercentage = (optionId) => {
   if (!sessionStore.currentDistribution) return null
   const fraction = sessionStore.currentDistribution[optionId]
@@ -30,6 +49,8 @@ const onSelectOption = (optionId) => {
 
 const onNext = () => {
   if (sessionStore.currentQuestionIndex >= sessionStore.questions.length - 1) {
+    //last question, mark session as completed for current user
+    sessionStore.markCurrentUserCompleted()
     router.push({ name: 'result', params: { id: sessionId.value } })
   } else {
     sessionStore.goToNextQuestion()

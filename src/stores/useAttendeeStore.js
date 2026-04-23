@@ -1,16 +1,9 @@
-// src/stores/useAttendeeStore.js
 import { defineStore } from 'pinia'
 
-const ATTENDEE_KEY = 'clinical_attendee_v1'
+const ATTENDEE_KEY = 'quiz-attendee'
 
-function loadAttendeeFromStorage() {
-  const raw = localStorage.getItem(ATTENDEE_KEY)
-  if (!raw) return null
-  try {
-    return JSON.parse(raw)
-  } catch {
-    return null
-  }
+function generateId() {
+  return `att_${Date.now()}_${Math.random().toString(16).slice(2)}`
 }
 
 export const useAttendeeStore = defineStore('attendee', {
@@ -21,21 +14,16 @@ export const useAttendeeStore = defineStore('attendee', {
     country: '',
   }),
   actions: {
-    initFromStorage() {
-      const saved = loadAttendeeFromStorage()
-      if (saved) {
-        this.id = saved.id
-        this.name = saved.name
-        this.specialty = saved.specialty
-        this.country = saved.country
-      }
+    loadFromLocalStorage() {
+      const raw = localStorage.getItem(ATTENDEE_KEY)
+      if (!raw) return
+      const data = JSON.parse(raw)
+      this.id = data.id
+      this.name = data.name
+      this.specialty = data.specialty
+      this.country = data.country
     },
-    register(payload) {
-      this.id = this.id ?? `attendee_${Date.now()}`
-      this.name = payload.name
-      this.specialty = payload.specialty
-      this.country = payload.country
-
+    saveToLocalStorage() {
       localStorage.setItem(
         ATTENDEE_KEY,
         JSON.stringify({
@@ -45,6 +33,18 @@ export const useAttendeeStore = defineStore('attendee', {
           country: this.country,
         }),
       )
+    },
+
+    registerOnce({ name, specialty, country }) {
+      if (this.id) {
+        return
+      }
+
+      this.id = generateId()
+      this.name = name
+      this.specialty = specialty
+      this.country = country
+      this.saveToLocalStorage()
     },
   },
 })

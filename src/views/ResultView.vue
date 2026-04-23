@@ -12,6 +12,9 @@ const attendeeStore = useAttendeeStore()
 const sessionId = computed(() => route.params.id)
 
 onMounted(() => {
+  attendeeStore.loadFromLocalStorage()
+  sessionStore.loadFromLocalStorage()
+
   if (!sessionStore.questions.length) {
     sessionStore.loadSession(sessionId.value)
   }
@@ -20,13 +23,10 @@ onMounted(() => {
 const totalQuestions = computed(() => sessionStore.questions.length)
 const answeredQuestions = computed(() => sessionStore.answers.length)
 
+// لو فعلت isCorrect بعدين
 const correctAnswersCount = computed(() =>
-  sessionStore.answers.filter((a) => a.isCorrect).length
+  sessionStore.answers.filter((a) => a.isCorrect).length,
 )
-
-const onPlayAgain = () => {
-  router.push({ name: 'play', params: { id: sessionId.value } })
-}
 
 const onBackHome = () => {
   router.push({ name: 'home' })
@@ -103,24 +103,7 @@ const onBackHome = () => {
                     </div>
                   </div>
 
-                  <!--
-                  <div class="col-12 col-sm-6">
-                    <div class="border rounded-3 bg-white p-3 h-100">
-                      <p class="text-uppercase small text-muted mb-1">
-                        Guideline-aligned answers
-                      </p>
-                      <p class="fs-4 fw-bold mb-0">
-                        {{ correctAnswersCount }}
-                        <span
-                          v-if="answeredQuestions"
-                          class="small fw-medium text-secondary ms-1"
-                        >
-                          / {{ answeredQuestions }}
-                        </span>
-                      </p>
-                    </div>
-                  </div>
-                  -->
+                 
                 </div>
 
                 <p class="small text-muted mb-0">
@@ -129,17 +112,9 @@ const onBackHome = () => {
                 </p>
               </section>
 
-              <!-- Actions -->
               <section
                 class="d-flex flex-wrap gap-2 justify-content-end pt-2"
               >
-                <button
-                  type="button"
-                  class="btn btn-primary text-uppercase fw-semibold px-4"
-                  @click="onPlayAgain"
-                >
-                  Play this session again
-                </button>
                 <button
                   type="button"
                   class="btn btn-outline-secondary text-uppercase fw-semibold px-4"

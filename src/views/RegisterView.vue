@@ -14,10 +14,17 @@ const form = ref({
 })
 
 const onSubmit = () => {
-  attendeeStore.register(form.value)
+  // register the attendee (only once, if not already registered)
+  attendeeStore.registerOnce({
+    name: form.value.name,
+    specialty: form.value.specialty,
+    country: form.value.country,
+  })
+
   router.push({ name: 'play', params: { id: route.params.id } })
 }
 </script>
+
 <template>
   <main class="min-vh-100 d-flex align-items-center justify-content-center bg-light">
     <div class="container px-3">
